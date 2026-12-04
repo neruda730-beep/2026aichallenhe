@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="node_modules/@fontsource/nanum-gothic-coding/400.css">
 <link rel="stylesheet" href="node_modules/@fontsource/nanum-gothic-coding/700.css">
 <link rel="stylesheet" href="node_modules/@fontsource/noto-sans-kr/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-kr/700.css">
 <link rel="stylesheet" href="node_modules/@fontsource/noto-sans-kr/900.css">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -15,6 +16,11 @@
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
-<script src="transmission.js"></script>
+<script>
+  // ?style=editorial → Neo-Brutalist Editorial 판, 없으면 원래(CRT 교신) 판
+  const s = document.createElement('script');
+  s.src = new URLSearchParams(location.search).get('style') === 'editorial' ? 'editorial.js' : 'transmission.js';
+  document.body.appendChild(s);
+</script>
 </body>
 </html>
