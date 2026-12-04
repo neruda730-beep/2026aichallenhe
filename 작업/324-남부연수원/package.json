@@ -1,0 +1,12 @@
+{
+  "name": "transmission-324-namboo",
+  "private": true,
+  "description": "324 레퍼런스(미래 AI 교신 영상) 방식으로 만든 경기도교육청 남부연수원 광고",
+  "scripts": {
+    "render": "node render.js"
+  },
+  "dependencies": {
+    "@fontsource/nanum-gothic-coding": "^5.3.0",
+    "@fontsource/noto-sans-kr": "^5.3.1"
+  }
+}

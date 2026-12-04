@@ -1,0 +1,4 @@
+node_modules/
+.frames/
+출력/sound.wav
+출력/cues.json
