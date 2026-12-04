@@ -1,7 +1,8 @@
 // 2046 교신 — 미래 AI가 2026년의 선생님에게 보내는 메시지
 // 모든 장면은 시간 t(초)만으로 결정됩니다. renderAt(t) 는 같은 t 에 언제나 같은 그림을 그립니다.
 (() => {
-  const W = 1920, H = 1080, FPS = 30, DUR = 38.4;
+  const VERT = new URLSearchParams(location.search).get('fmt') === '9x16';
+  const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080, FPS = 30, DUR = 38.4;
   const MONO = '"Nanum Gothic Coding", monospace';
   const SANS = '"Noto Sans KR", sans-serif';
   const C = {
@@ -24,7 +25,7 @@
 
   // ── 장면 요소 ──────────────────────────────────────────────
   // k: decode(난수→글자로 풀림) / type(타자) / big(큰 문장, 풀림) / fade / warn / progress / lock / rule / blink
-  const ITEMS = [
+  const ITEMS_H = [
     // S0 — 잡음 속 신호 포착
     { k: 'blink', t0: 0.45, t1: 1.25, text: 'NO SIGNAL', font: MONO, w: 700, size: 40, color: C.dim, y: 545 },
     { k: 'decode', t0: 1.3, dur: 0.6, t1: 2.4, text: 'SIGNAL DETECTED', font: MONO, w: 700, size: 46, color: C.cyan, y: 545 },
@@ -65,6 +66,61 @@
     { k: 'type', t0: 34.4, cps: 22, t1: 36.9, text: '— 2046년에서, 감사를 담아.    ■ END OF TRANSMISSION', font: MONO, w: 400, size: 26, color: C.dim, y: 865 },
   ];
 
+  // 세로형(9:16) — 같은 시간표, 줄만 나눠 다시 배치
+  const T = (t0, cps, t1, text, size, color, y) => ({ k: 'type', t0, cps, t1, text, font: MONO, w: 700, size, color, y });
+  const D = (t0, dur, t1, text, size, color, y, w = 700) => ({ k: 'decode', t0, dur, t1, text, font: MONO, w, size, color, y });
+  const B = (t0, dur, t1, text, size, color, y, glow) => ({ k: 'big', t0, dur, t1, text, font: SANS, w: 900, size, color, y, glow });
+  const GLOW_C = 'rgba(127,246,255,0.55)', GLOW_G = 'rgba(255,200,110,0.75)';
+  const ITEMS_V = [
+    { k: 'blink', t0: 0.45, t1: 1.25, text: 'NO SIGNAL', font: MONO, w: 700, size: 42, color: C.dim, y: 960 },
+    D(1.3, 0.6, 2.4, 'SIGNAL DETECTED', 48, C.cyan, 960),
+
+    D(2.6, 0.6, 6.3, '수신 중 · 발신 시각', 34, C.dim, 600, 400),
+    D(2.8, 0.7, 6.3, '2046.03.02 08:40 KST', 34, C.dim, 652, 400),
+    D(3.2, 0.6, 6.3, '발신: 미래의 AI', 52, C.cyan, 790),
+    D(3.45, 0.2, 6.3, '↓', 44, C.dim, 868),
+    D(3.6, 0.7, 6.3, '수신: 2026년의 선생님', 52, C.cyan, 950),
+    { k: 'progress', t0: 3.9, t1: 6.3, f0: 4.0, f1: 5.7, y: 1110, bw: 780 },
+    D(5.75, 0.35, 6.3, 'TEMPORAL LINK ESTABLISHED', 38, C.white, 1245),
+
+    T(6.8, 12, 11.5, '안녕하세요, 선생님.', 64, C.white, 840),
+    T(8.6, 12, 11.5, '저는 20년 뒤에서 온', 64, C.cyan, 980),
+    T(9.7, 12, 11.5, 'AI입니다.', 64, C.cyan, 1090),
+
+    T(11.9, 13, 17.0, '제가 아는 모든 것은', 60, C.white, 790),
+    T(13.3, 13, 17.0, '당신의 학생들에게서', 60, C.white, 895),
+    T(14.1, 13, 17.0, '배웠습니다.', 60, C.white, 1000),
+    T(15.1, 13, 17.0, '그리고 그 학생들은,', 60, C.gold, 1150),
+    T(16.0, 13, 17.0, '당신에게서 배웠죠.', 60, C.gold, 1255),
+
+    { k: 'warn', t0: 17.2, t1: 18.5, text: '[ ! ]  신호 약화 · 핵심만 전송합니다', font: MONO, w: 700, size: 36, color: C.amber, y: 960 },
+    T(18.7, 14, 22.4, '2026년, 선생님들이', 60, C.white, 800),
+    T(19.65, 14, 22.4, '다시 배우기 시작했고', 60, C.white, 905),
+    T(20.5, 14, 22.4, '그 교실에서', 60, C.cyan, 1060),
+    T(20.95, 14, 22.4, '미래가 바뀌었습니다.', 60, C.cyan, 1165),
+
+    B(22.8, 0.5, 25.0, '미래는', 140, C.white, 830, GLOW_C),
+    B(22.95, 0.6, 25.0, 'AI가 만들지', 140, C.white, 1000, GLOW_C),
+    B(23.1, 0.6, 25.0, '않습니다.', 140, C.white, 1170, GLOW_C),
+    B(25.2, 0.45, 27.7, '배우는', 160, C.gold, 800, GLOW_G),
+    B(25.3, 0.5, 27.7, '선생님이', 160, C.gold, 990, GLOW_G),
+    B(25.4, 0.5, 27.7, '만듭니다.', 160, C.gold, 1180, GLOW_G),
+
+    T(27.9, 13, 30.9, '지금, 그 배움이', 60, C.white, 610),
+    T(28.6, 13, 30.9, '시작되는 곳.', 60, C.white, 715),
+    { k: 'lock', t0: 28.9, t1: 30.9, lockAt: 30.3, cx: W / 2, cy: 1060, r0: 380, labelDy: 220 },
+
+    D(31.0, 0.4, 36.9, 'TRANSMISSION RECEIVED · 수신 완료', 30, C.dim, 700, 400),
+    B(31.3, 0.8, 36.9, '경기도교육청', 140, C.white, 880, 'rgba(127,246,255,0.6)'),
+    B(31.45, 0.8, 36.9, '남부연수원', 140, C.white, 1050, 'rgba(127,246,255,0.6)'),
+    { k: 'rule', t0: 32.2, t1: 36.9, grow: 0.6, y: 1110, width: 780 },
+    { k: 'fade', t0: 32.9, dur: 0.8, t1: 36.9, text: '오늘의 연수가,', font: SANS, w: 400, size: 54, color: C.cyan, y: 1225 },
+    { k: 'fade', t0: 33.1, dur: 0.8, t1: 36.9, text: '내일의 교실이 됩니다.', font: SANS, w: 400, size: 54, color: C.cyan, y: 1300 },
+    { k: 'type', t0: 34.4, cps: 22, t1: 36.9, text: '— 2046년에서, 감사를 담아.', font: MONO, w: 400, size: 28, color: C.dim, y: 1430 },
+    { k: 'type', t0: 35.2, cps: 22, t1: 36.9, text: '■ END OF TRANSMISSION', font: MONO, w: 400, size: 28, color: C.dim, y: 1478 },
+  ];
+  const ITEMS = VERT ? ITEMS_V : ITEMS_H;
+
   const IMPACTS = [5.75, 22.8, 25.2, 31.3];
   const BEEPS = [2.6, 6.8, 11.9, 18.7, 27.9];
   const POWER_ON = 0.35, POWER_OFF = 36.9;
@@ -102,6 +158,9 @@
 
   // ── 캔버스 ─────────────────────────────────────────────────
   const out = document.getElementById('c');
+  out.width = W; out.height = H;
+  out.style.aspectRatio = `${W} / ${H}`;
+  out.style.maxWidth = `calc(100vh * ${W} / ${H})`;
   const octx = out.getContext('2d');
   const mk = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const buf = mk(), bctx = buf.getContext('2d');
@@ -109,7 +168,7 @@
 
   const bg = mk(); {
     const g = bg.getContext('2d');
-    const rg = g.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, W * 0.7);
+    const rg = g.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, Math.max(W, H) * 0.7);
     rg.addColorStop(0, '#0b1422'); rg.addColorStop(1, '#020307');
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(120,210,255,0.035)'; g.lineWidth = 1;
@@ -118,7 +177,7 @@
   }
   const vignette = mk(); {
     const g = vignette.getContext('2d');
-    const rg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
+    const rg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.53);
     rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,0.78)');
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
   }
@@ -129,8 +188,9 @@
   const scanPat = mctx.createPattern(scan, 'repeat');
   const NOISE = [];
   for (let n = 0; n < 8; n++) {
-    const c = mk(480, 270), g = c.getContext('2d'), id = g.createImageData(480, 270);
-    for (let i = 0; i < 480 * 270; i++) {
+    const nw = W / 4, nh = H / 4;
+    const c = mk(nw, nh), g = c.getContext('2d'), id = g.createImageData(nw, nh);
+    for (let i = 0; i < nw * nh; i++) {
       const v = Math.floor(hash(i, n, 99) * 255);
       id.data[i * 4] = v; id.data[i * 4 + 1] = v; id.data[i * 4 + 2] = Math.min(255, v + 12); id.data[i * 4 + 3] = 255;
     }
@@ -195,7 +255,8 @@
     const s = L.chars.slice(0, shown).join('');
     chromaText(ctx, s, L.x0, it.y, it.color, it.glow);
     const doneAt = it.t0 + L.chars.length / it.cps;
-    if (t < doneAt + 0.9 && Math.floor(t * 3.2) % 2 === 0) {
+    const next = ITEMS.some(o => o.k === 'type' && o.t0 > it.t0 && o.t0 <= t && o.t1 === it.t1);
+    if (!next && t < doneAt + 0.9 && Math.floor(t * 3.2) % 2 === 0) {
       const cx = L.xs[shown] ?? L.x1;
       ctx.fillStyle = it.color;
       ctx.globalAlpha = 0.85;
@@ -224,7 +285,7 @@
   }
 
   function drawProgress(ctx, it, t) {
-    const bw = 920, bh = 26, x = W / 2 - bw / 2, y = it.y;
+    const bw = it.bw || 920, bh = 26, x = W / 2 - bw / 2, y = it.y;
     let p = clamp((t - it.f0) / (it.f1 - it.f0));
     p = Math.floor(ease(p) * 48) / 48;
     if (p > 0.55 && p < 0.7 && hash(F >> 2, 5) < 0.5) p -= 0.04; // 잠깐 멈칫
@@ -236,7 +297,7 @@
     ctx.fillText(pct, x + bw - ctx.measureText(pct).width, y - 18);
     ctx.strokeStyle = 'rgba(127,246,255,0.7)'; ctx.lineWidth = 2;
     ctx.strokeRect(x, y, bw, bh);
-    const cells = 46, cw = (bw - 8) / cells;
+    const cells = Math.round(bw / 20), cw = (bw - 8) / cells;
     for (let i = 0; i < cells; i++) {
       if (i / cells >= p) break;
       ctx.fillStyle = i / cells > p - 0.06 ? '#ffffff' : C.cyan;
@@ -247,7 +308,7 @@
   function drawLock(ctx, it, t) {
     const k = ease((t - it.t0) / (it.lockAt - it.t0));
     const locked = t >= it.lockAt;
-    const r = lerp(430, 92, k);
+    const r = lerp(it.r0 || 430, 92, k);
     const rot = (1 - k) * 1.4;
     const col = locked ? C.gold : C.cyan;
     ctx.save();
@@ -274,7 +335,7 @@
     ctx.font = `700 30px ${MONO}`;
     const label = locked ? 'TARGET LOCKED · 좌표 고정 완료' : `LOCKING TARGET ${'.'.repeat(1 + (F >> 3) % 3)}`;
     const lw = ctx.measureText(locked ? label : 'LOCKING TARGET ...').width;
-    chromaText(ctx, label, it.cx - lw / 2, it.cy + 200, col);
+    chromaText(ctx, label, it.cx - lw / 2, it.cy + (it.labelDy || 200), col);
   }
 
   function drawRule(ctx, it, t) {
@@ -343,10 +404,11 @@
     ctx.font = `400 16px ${MONO}`;
     ctx.fillStyle = 'rgba(120,220,255,0.10)';
     const tick = F >> 2;
-    for (let row = 0; row < 22; row++) {
-      const y = 190 + row * 32;
+    const rows = VERT ? 34 : 22, groups = VERT ? 2 : 4;
+    for (let row = 0; row < rows; row++) {
+      const y = (VERT ? 260 : 190) + row * 32;
       let s1 = '', s2 = '';
-      for (let j = 0; j < 4; j++) {
+      for (let j = 0; j < groups; j++) {
         s1 += Math.floor(hash(row, j, tick + row) * 65536).toString(16).padStart(4, '0').toUpperCase() + ' ';
         s2 += Math.floor(hash(row, j + 9, tick + row * 3) * 65536).toString(16).padStart(4, '0').toUpperCase() + ' ';
       }
@@ -357,17 +419,17 @@
     // 오실로스코프
     const act = activity(t);
     const amp = (calm ? 3 : 6) + 46 * act * (0.55 + 0.45 * hash(F, 3));
-    const y0 = H - 150;
+    const y0 = VERT ? H - 360 : H - 150, sx0 = VERT ? 150 : 300;
     ctx.save();
     ctx.strokeStyle = 'rgba(127,246,255,0.75)'; ctx.lineWidth = 2;
     ctx.shadowColor = 'rgba(127,246,255,0.8)'; ctx.shadowBlur = 10;
     ctx.beginPath();
     const p1 = hash(F, 1) * 6.28, p2 = hash(F, 2) * 6.28;
-    for (let x = 300; x <= W - 300; x += 6) {
-      const u = (x - 300) / (W - 600);
+    for (let x = sx0; x <= W - sx0; x += 6) {
+      const u = (x - sx0) / (W - 2 * sx0);
       const env = Math.sin(u * Math.PI);
       const y = y0 + env * amp * (Math.sin(u * 38 + p1) * 0.6 + Math.sin(u * 91 + p2) * 0.3 + (hash(x, F) - 0.5) * 0.5 * act);
-      x === 300 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      x === sx0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.restore();

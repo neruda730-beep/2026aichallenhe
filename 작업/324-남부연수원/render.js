@@ -1,6 +1,7 @@
 // 사용법:
-//   node render.js                → 소리 만들고 전체 영상(MP4) 렌더
-//   node render.js --stills 3,9,24 → 지정한 초의 정지 화면만 PNG로 저장(점검용)
+//   node render.js                → 소리 만들고 전체 영상(MP4, 16:9) 렌더
+//   node render.js --fmt 9x16     → 세로형(1080×1920) 렌더
+//   node render.js --stills 3,9,24 → 지정한 초의 정지 화면만 PNG로 저장(점검용, --fmt 와 함께 써도 됨)
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
@@ -11,11 +12,16 @@ const OUT = path.join(DIR, '출력');
 fs.mkdirSync(OUT, { recursive: true });
 
 (async () => {
-  const args = process.argv.slice(2);
+  let args = process.argv.slice(2);
+  const fi = args.indexOf('--fmt');
+  const fmt = fi >= 0 ? args[fi + 1] : '16x9';
+  if (fi >= 0) args.splice(fi, 2);
+  if (!['16x9', '9x16'].includes(fmt)) throw new Error('--fmt 는 16x9 또는 9x16');
+  const vert = fmt === '9x16';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: vert ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });
-  await page.goto('file://' + path.join(DIR, 'index.html') + '?render=1');
+  await page.goto('file://' + path.join(DIR, 'index.html') + `?render=1&fmt=${fmt}`);
   await page.waitForFunction(() => window.TRANSMISSION && window.TRANSMISSION.ready, null, { timeout: 60000 });
   const { FPS, DUR } = await page.evaluate(() => ({ FPS: TRANSMISSION.FPS, DUR: TRANSMISSION.DUR }));
 
@@ -29,7 +35,7 @@ fs.mkdirSync(OUT, { recursive: true });
     fs.mkdirSync(dir, { recursive: true });
     for (const s of args[1].split(',').map(Number)) {
       const png = Buffer.from((await grab(s)).split(',')[1], 'base64');
-      const f = path.join(dir, `still_${s.toFixed(2)}.png`);
+      const f = path.join(dir, `still_${fmt}_${s.toFixed(2)}.png`);
       fs.writeFileSync(f, png);
       console.log(f);
     }
@@ -39,13 +45,13 @@ fs.mkdirSync(OUT, { recursive: true });
 
   // 1) 소리
   const cues = await page.evaluate(() => TRANSMISSION.getCues());
-  const cuesFile = path.join(OUT, 'cues.json');
+  const cuesFile = path.join(OUT, `cues_${fmt}.json`);
   fs.writeFileSync(cuesFile, JSON.stringify(cues));
-  const wav = path.join(OUT, 'sound.wav');
+  const wav = path.join(OUT, `sound_${fmt}.wav`);
   execFileSync('python3', [path.join(DIR, 'sound.py'), cuesFile, wav], { stdio: 'inherit' });
 
   // 2) 영상
-  const mp4 = path.join(OUT, '경기도교육청남부연수원_2046교신_16x9.mp4');
+  const mp4 = path.join(OUT, `경기도교육청남부연수원_2046교신_${fmt}.mp4`);
   const ff = spawn('ffmpeg', [
     '-y', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
